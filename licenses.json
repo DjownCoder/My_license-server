@@ -1,0 +1,17 @@
+{
+  "TEST123": {
+    "status": "valid",
+    "expiry": "2026-04-30",
+    "account": "12345678"
+  },
+  "PREMIUM001": {
+    "status": "valid",
+    "expiry": "2026-05-31",
+    "account": "87654321"
+  },
+  "EXPIRED001": {
+    "status": "valid",
+    "expiry": "2024-01-01",
+    "account": "11111111"
+  }
+}
