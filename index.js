@@ -1,19 +1,55 @@
 const express = require("express");
+const fs = require("fs");
+const path = require("path");
+
 const app = express();
+const PORT = process.env.PORT || 3000;
 
-app.get("/check", (req, res) => {
-    const key = req.query.key;
+function loadLicenses() {
+  const filePath = path.join(__dirname, "licenses.json");
+  const raw = fs.readFileSync(filePath, "utf8");
+  return JSON.parse(raw);
+}
 
-    if (key === "TEST123")
-    {
-        return res.json({
-            status: "valid",
-            expiry: "2026-04-30",
-            account: "12345678"
-        });
-    }
-
-    return res.json({ status: "invalid" });
+app.get("/", (req, res) => {
+  res.send("License server is running");
 });
 
-app.listen(3000, () => console.log("Server running"));
+app.get("/check", (req, res) => {
+  try {
+    const key = req.query.key;
+
+    if (!key) {
+      return res.json({
+        status: "invalid",
+        message: "missing key"
+      });
+    }
+
+    const licenses = loadLicenses();
+    const lic = licenses[key];
+
+    if (!lic) {
+      return res.json({
+        status: "invalid",
+        message: "unknown key"
+      });
+    }
+
+    return res.json({
+      status: lic.status || "invalid",
+      expiry: lic.expiry || "",
+      account: lic.account || "",
+      message: lic.message || ""
+    });
+  } catch (err) {
+    return res.status(500).json({
+      status: "invalid",
+      message: "server error"
+    });
+  }
+});
+
+app.listen(PORT, () => {
+  console.log(`Server running on port ${PORT}`);
+});
